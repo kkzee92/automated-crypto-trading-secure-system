@@ -1,20 +1,22 @@
-# Automated Cryptocurrency Trading Information System
+# Automated Cryptocurrency Trading Information System (Enhanced)
 
-Secure, modular automated crypto trading information and strategy system with emphasis on cyber and data security architecture.
+Secure, modular, paper-only automated crypto trading information and strategy system with emphasis on cyber and data security architecture and adaptive strategies per asset class.
+
+**Version**: Enhanced (builds on prior harness patterns). Research and educational use only. No live order execution by default.
 
 ## Features
 
-- Multi-asset class trading strategies (Spot, Futures/Perpetuals, Options, DeFi/Yield)
-- Real-time market data ingestion (via CCXT or public APIs)
-- Risk management and position sizing
-- Cybersecurity architecture: encryption, key management, audit logging, least privilege
-- Data security: encrypted storage, secure config, anomaly detection
-- Extensible strategy framework
-- Paper trading / simulation mode by default
+- Multi-asset class trading strategies (Spot, Futures/Perpetuals, DeFi/Yield) with multi-factor adaptive signals
+- Refined indicators: Z-score mean reversion, momentum, RSI, Bollinger proxies, funding-aware, yield/IL filters
+- Advanced risk management, position sizing, volatility targeting, regime awareness
+- Strengthened zero-trust cyber/data security: encrypted vault, immutable audit logs, anomaly detection, least privilege, circuit breakers
+- Data security: AES-256-GCM at rest, TLS in transit, input validation, rate limiting stubs
+- Extensible strategy framework with mandatory pre-trade risk/security gates
+- Paper trading / simulation mode by default; live mode requires explicit security review
 
 ## Architecture Overview
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full cyber and data security design.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full cyber and data security design, threat model, and asset-class considerations.
 
 ## Quick Start
 
@@ -23,19 +25,20 @@ pip install -r requirements.txt
 python src/main.py --mode paper --strategy spot_mean_reversion
 ```
 
-**Warning**: This is for educational and informational purposes. Never use real API keys without proper security review. Trading involves substantial risk of loss.
+**Warning**: Educational and research purposes only. Never use real API keys without proper security review and vault setup. Trading involves substantial risk of loss. This system does not place real orders.
 
 ## Security Principles
 
-- Zero hard-coded secrets
-- Environment variables + vault integration ready
+- Zero hard-coded secrets; environment + vault
 - All sensitive data encrypted at rest and in transit
-- Immutable audit logs
-- Rate limiting and anomaly detection
+- Immutable signed audit logs
+- Rate limiting, anomaly detection, circuit breakers
+- Sandboxed strategy execution
+- Principle of least privilege
 
 ## Contributing
 
-PRs welcome. Focus on security enhancements and new strategies.
+PRs welcome for security hardening and additional adaptive strategies.
 
 ## License
 

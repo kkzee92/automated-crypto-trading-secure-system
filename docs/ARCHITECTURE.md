@@ -1,50 +1,60 @@
-# Cyber and Data Security Architecture
+# Cyber and Data Security Architecture (Enhanced Zero-Trust)
 
 ## Threat Model
 
-- API key compromise
-- Data exfiltration of portfolio/positions
-- Market data manipulation / oracle attacks
-- Strategy reverse engineering
-- Insider / privilege escalation
+- API key compromise or leakage
+- Data exfiltration of portfolio/positions/strategies
+- Market data manipulation / oracle / flash crash attacks
+- Strategy reverse engineering or IP theft
+- Insider threats / privilege escalation
+- Supply-chain / dependency vulnerabilities
+- Anomalous market regimes or high-frequency exploits
 
-## Security Layers
+## Security Layers (Zero-Trust)
 
 ### 1. Identity & Access Management
-- API keys stored in encrypted vault (HashiCorp Vault / AWS KMS compatible)
-- Short-lived tokens where possible
-- Principle of least privilege per strategy module
+- API keys stored only in encrypted vault (Fernet / HashiCorp Vault / AWS KMS compatible)
+- Short-lived tokens and scoped permissions (read/trade only; never withdrawal)
+- Principle of least privilege per strategy module and asset class
+- MFA stubs and IP whitelisting ready
 
 ### 2. Data Protection
-- AES-256-GCM for data at rest (positions, logs, configs)
+- AES-256-GCM (via cryptography/Fernet) for data at rest (positions, logs, configs)
 - TLS 1.3 for all external communications
-- Field-level encryption for PII / sensitive metrics
+- Field-level encryption for sensitive metrics
+- No plaintext secrets in logs or memory longer than needed
 
 ### 3. Runtime Protection
-- Sandboxed strategy execution
-- Input validation on all market data
-- Circuit breakers on anomalous volume/price movements
-- Rate limiting on order endpoints
+- Sandboxed strategy execution with resource limits
+- Strict input validation and sanitization on all market data / external feeds
+- Circuit breakers on anomalous volume, price velocity, or drawdown
+- Rate limiting on order/signal endpoints and API calls
+- Anomaly detection (statistical, autocorrelation, velocity proxies)
 
 ### 4. Monitoring & Response
-- Immutable append-only audit logs (signed)
-- Real-time anomaly detection on trades and API usage
-- Alerting on key access or unusual drawdown
+- Immutable append-only audit logs (signed where possible)
+- Real-time anomaly detection on trades, API usage, and market feeds
+- Alerting on key access, unusual drawdown, or regime shifts
+- Continuous integrity checks
 
 ### 5. Secure Development
-- Dependency scanning (dependabot + SBOM)
+- Dependency scanning, SBOM generation
 - Signed commits / verified builds
 - Secrets scanning in CI
+- Paper-only default; live mode gated
 
 ## Implementation Notes
 
-- Use `cryptography` library for encryption
-- Prefer public market data endpoints when possible
-- Paper trading mode disables real order placement
-- All strategies must implement risk checks before signal generation
+- Use `cryptography` library for encryption (see security/vault.py)
+- Prefer public market data endpoints when possible; validate all inputs
+- Paper trading mode disables any real order placement
+- All strategies must implement risk checks (position size, drawdown, anomaly) before signal approval
+- Adaptive thresholds based on volatility and regime
 
 ## Asset Class Considerations
 
-- Spot: simpler custody, focus on exchange API security
-- Futures: higher leverage risk, additional liquidation monitoring
-- DeFi: smart contract interaction risk, wallet private key protection, MEV considerations
+- **Spot**: Focus on exchange API security, simple custody, mean-reversion/momentum with volume filters
+- **Futures/Perpetuals**: Higher leverage risk — additional liquidation monitoring, funding rate awareness, reduced position sizing
+- **DeFi**: Smart contract interaction risk, wallet private key isolation (never in process), MEV considerations, impermanent loss and oracle risk filters
+
+This architecture prioritizes research safety and zero-trust principles over live execution.
